@@ -1,0 +1,12 @@
+
+services:
+  task-tracker:
+    build: .
+    container_name: task-tracker-container
+    ports:
+      - "8080:8080"
+    volumes:
+      - task-data:/app/data
+
+volumes:
+  task-data:
