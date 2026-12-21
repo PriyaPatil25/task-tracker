@@ -1,5 +1,3 @@
-
-// GitHub webhook automatic CI test
 pipeline {
     agent any
 
@@ -13,15 +11,21 @@ pipeline {
             }
         }
 
+        stage('Docker Build') {
+            steps {
+                echo 'Building Docker Image...'
+                sh 'docker build -t task-tracker:1.0 .'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build and Tests Successful!'
+            echo 'Build, Tests and Docker Image Creation Successful!'
         }
 
         failure {
-            echo 'Build or Tests Failed!'
+            echo 'Pipeline Failed!'
         }
     }
 }
