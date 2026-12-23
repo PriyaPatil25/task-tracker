@@ -1,3 +1,4 @@
+
 package com.priyanka.tasktracker.controller;
 
 import com.priyanka.tasktracker.entity.Task;
@@ -5,6 +6,7 @@ import com.priyanka.tasktracker.service.TaskService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -39,5 +41,14 @@ public class TaskController {
     @DeleteMapping("/{id}")
     public void deleteTask(@PathVariable Long id) {
         taskService.deleteTask(id);
+    }
+
+    @GetMapping("/version")
+    public Map<String, String> getVersion() {
+        return Map.of(
+            "application", "Task Tracker",
+            "version", "2.0",
+            "deployment", "Kubernetes"
+        );
     }
 }
