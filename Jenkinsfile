@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -5,8 +6,11 @@ pipeline {
         pollSCM('H/1 * * * *')
     }
 
-    stages {
+    environment {
+        IMAGE_NAME = 'task-tracker'
+    }
 
+    stages {
         stage('Build and Test') {
             steps {
                 echo 'Building Task Tracker Application...'
@@ -18,23 +22,19 @@ pipeline {
         stage('Docker Build') {
             steps {
                 echo 'Building Docker Image...'
-                sh 'docker build -t task-tracker:1.0 .'
+                sh 'docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} .'
             }
         }
 
         stage('Load Image into Minikube') {
             steps {
-                echo 'Loading Docker image into Minikube...'
-                sh 'minikube image load task-tracker:1.0'
+                sh 'minikube image load ${IMAGE_NAME}:${BUILD_NUMBER}'
             }
         }
 
         stage('Kubernetes Deploy') {
             steps {
-                echo 'Deploying Task Tracker to Kubernetes...'
-                sh 'kubectl apply -f k8s/deployment.yaml'
-                sh 'kubectl apply -f k8s/service.yaml'
-                sh 'kubectl rollout restart deployment/task-tracker'
+                sh 'kubectl set image deployment/task-tracker task-tracker=${IMAGE_NAME}:${BUILD_NUMBER}'
                 sh 'kubectl rollout status deployment/task-tracker --timeout=120s'
             }
         }
@@ -44,7 +44,6 @@ pipeline {
         success {
             echo 'Build, Tests, Docker Image and Kubernetes Deployment Successful!'
         }
-
         failure {
             echo 'Pipeline Failed!'
         }
