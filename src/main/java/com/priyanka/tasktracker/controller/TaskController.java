@@ -43,7 +43,7 @@ public class TaskController {
         taskService.deleteTask(id);
     }
 
-    @GetMapping("/version")
+    @GetMapping("/info/version")
     public Map<String, String> getVersion() {
         return Map.of(
             "application", "Task Tracker",
